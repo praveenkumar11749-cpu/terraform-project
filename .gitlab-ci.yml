@@ -1,0 +1,50 @@
+image:
+  name: registry.gitlab.com/gitlab.org/gitlab-build-images:terraform
+  entrypoint:
+  - '/usr/bin/env'
+  - 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+
+variables:
+    AWS_ACCESS_KEY_ID = ${MY_AWS_ACCESS_KEY}
+    AWS_SECRET_ACCESS_KEY = ${MY_SECRET_KEY}
+    AWS_DEFAULT_REGION = "US-SOUTH-1"
+
+
+before_script:
+  - terraform --version
+  - terrform init
+
+stages:
+   - validate
+   - plan
+   - apply
+   - destroy
+
+
+validate:
+     stage: validate
+     script: 
+        - terraform validate
+
+plan:
+    stage: plan
+    script:
+         -terraform plan -out="planfile"
+    artifacts:
+        paths:
+          -planfile
+
+
+apply:
+  stage: apply
+  dependencies:
+        - plan
+  script:
+        - terraform apply -input=flase "planfile"
+
+destory:
+    stage: destory
+    script:
+       -terraform destory -auto-approve
+    when: manual
+  
